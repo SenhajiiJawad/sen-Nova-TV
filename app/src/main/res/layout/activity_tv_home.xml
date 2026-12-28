@@ -1,85 +1,131 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A0A0A"
-    android:orientation="vertical">
+    android:background="@drawable/bg_tv_backdrop">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvGroups"
+    <ImageView
+        android:id="@+id/ivBackdrop"
         android:layout_width="match_parent"
-        android:layout_height="104dp"
-        android:background="#111111"
-        android:clipToPadding="false"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="8dp" />
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_nova_wallpaper" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvChannels"
+    <View
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:padding="10dp" />
+        android:layout_height="match_parent"
+        android:background="#8807162C" />
 
+    <!-- وضع القوائم -->
     <LinearLayout
-        android:id="@+id/playerBar"
+        android:id="@+id/browseContainer"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#141414"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="6dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvGroups"
+            android:layout_width="match_parent"
+            android:layout_height="104dp"
+            android:background="#66091A33"
+            android:clipToPadding="false"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="8dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvChannels"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:padding="10dp" />
+    </LinearLayout>
+
+    <!-- وضع البث بملء الشاشة -->
+    <FrameLayout
+        android:id="@+id/playerContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
         android:visibility="gone">
 
         <androidx.media3.ui.PlayerView
             android:id="@+id/playerView"
-            android:layout_width="220dp"
-            android:layout_height="124dp"
-            android:background="#000000" />
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:keepScreenOn="true" />
 
+        <!-- شريط السيرفرات العلوي -->
         <LinearLayout
-            android:layout_width="0dp"
+            android:id="@+id/topOverlay"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:layout_gravity="top"
+            android:background="#B307162C"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="10dp">
 
             <TextView
-                android:id="@+id/tvNowPlaying"
+                android:id="@+id/tvOverlayTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:text="Serveurs"
                 android:textColor="#FFFFFF"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
             <LinearLayout
+                android:id="@+id/serversRow"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="horizontal" />
+
+            <Button
+                android:id="@+id/btnQualityOverlay"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="@string/quality_hd" />
+
+            <Button
+                android:id="@+id/btnExitFullscreen"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:text="القنوات" />
+        </LinearLayout>
+
+        <!-- شريط قنوات نفس الدولة/المجموعة السفلي -->
+        <LinearLayout
+            android:id="@+id/bottomOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="156dp"
+            android:layout_gravity="bottom"
+            android:background="#CC07162C"
+            android:orientation="vertical"
+            android:paddingVertical="8dp">
+
+            <TextView
+                android:id="@+id/tvOverlayGroup"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
+                android:layout_marginStart="14dp"
+                android:layout_marginBottom="4dp"
+                android:textColor="#DCEEFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
-                <Button
-                    android:id="@+id/btnSwitchServer"
-                    android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:text="@string/switch_server" />
-
-                <Button
-                    android:id="@+id/btnToggleQuality"
-                    android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/quality_hd" />
-
-                <Button
-                    android:id="@+id/btnChangeCode"
-                    android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/clear_code" />
-            </LinearLayout>
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvOverlayChannels"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingHorizontal="10dp" />
         </LinearLayout>
-    </LinearLayout>
-</LinearLayout>
+    </FrameLayout>
+</FrameLayout>
