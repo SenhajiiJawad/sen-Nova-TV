@@ -6,6 +6,7 @@ import android.media.ToneGenerator
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
@@ -176,17 +177,6 @@ class TvHomeActivity : AppCompatActivity() {
         val prefs = getSharedPreferences("jsen_nova_prefs", MODE_PRIVATE)
         favoriteIds.clear()
         favoriteIds.addAll(prefs.getStringSet("favorites", emptySet()) ?: emptySet())
-    }
-
-    private fun toggleFavorite(channel: TvChannelItem) {
-        if (!favoriteIds.add(channel.id)) {
-            favoriteIds.remove(channel.id)
-        }
-        getSharedPreferences("jsen_nova_prefs", MODE_PRIVATE)
-            .edit()
-            .putStringSet("favorites", favoriteIds.toSet())
-            .apply()
-        applyFilters()
     }
 
     private fun setupLists() {
@@ -361,15 +351,24 @@ class TvHomeActivity : AppCompatActivity() {
                     val logo = doc.getString("logo")
                     val catchup = doc.getBoolean("catchup") ?: false
 
-                    @Suppress("UNCHECKED_CAST")
-                    val rawServers = doc.get("servers") as? List> ?: emptyList()
-                    val servers = rawServers.mapNotNull { m ->
-                        val url = m["url"] as? String ?: return@mapNotNull null
-                        val q = (m["quality"] as? String)?.uppercase() ?: "HD"
-                        val lbl = (m["label"] as? String) ?: "1"
-                        ServerStream(lbl, q, url)
-                    }.ifEmpty {
-                        val fallbackUrl = doc.getString("url") ?: return@continue
+                    val parsedServers = mutableListOf<ServerStream>()
+                    val rawServers = doc.get("servers")
+                    if (rawServers is Iterable<*>) {
+                        for (entry in rawServers) {
+                            val map = entry as? Map<*, *> ?: continue
+                            val url = map["url"] as? String
+                            if (url.isNullOrBlank()) continue
+                            val quality = (map["quality"] as? String)?.uppercase(Locale.getDefault()) ?: "HD"
+                            val label = (map["label"] as? String) ?: "1"
+                            parsedServers.add(ServerStream(label, quality, url))
+                        }
+                    }
+
+                    val servers = if (parsedServers.isNotEmpty()) {
+                        parsedServers
+                    } else {
+                        val fallbackUrl = doc.getString("url")
+                        if (fallbackUrl.isNullOrBlank()) continue
                         listOf(ServerStream("1", "HD", fallbackUrl))
                     }
 
@@ -586,7 +585,7 @@ class TvHomeActivity : AppCompatActivity() {
                 setBackgroundResource(R.drawable.bg_server_circle)
                 setTextColor(0xFFFFFFFF.toInt())
                 textSize = 11f
-                gravity = android.view.Gravity.CENTER
+                gravity = Gravity.CENTER
                 isFocusable = true
                 layoutParams = RecyclerView.LayoutParams(92, 52).apply { setMargins(0, 0, 10, 0) }
             }
@@ -608,17 +607,20 @@ class TvHomeActivity : AppCompatActivity() {
     ) : RecyclerView.Adapter<OverlayChannelAdapter.VH>() {
         class VH(val tv: TextView) : RecyclerView.ViewHolder(tv)
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-            val root = LayoutInflater.from(parent.context)
-                .inflate(R.layout.item_overlay_channel, parent, false)
-            val tv = root.findViewById<TextView>(R.id.tvOverlayChannelName)
-                ?: TextView(parent.context).apply {
+            val inflated = runCatching {
+                LayoutInflater.from(parent.context).inflate(R.layout.item_overlay_channel, parent, false)
+            }.getOrNull()
+            val tv: TextView = when (inflated) {
+                is TextView -> inflated
+                else -> TextView(parent.context).apply {
                     setBackgroundResource(R.drawable.bg_card_state)
                     setTextColor(0xFFFFFFFF.toInt())
                     textSize = 12f
-                    gravity = android.view.Gravity.CENTER
+                    gravity = Gravity.CENTER
                     isFocusable = true
                     layoutParams = RecyclerView.LayoutParams(170, 96).apply { setMargins(0, 0, 10, 0) }
                 }
+            }
             return VH(tv)
         }
         override fun onBindViewHolder(holder: VH, position: Int) {
