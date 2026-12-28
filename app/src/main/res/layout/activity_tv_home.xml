@@ -1,131 +1,284 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/rootContainer"
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/drawerLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A1931">
+    android:background="#071326">
 
-    <ImageView
-        android:id="@+id/ivBackdrop"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@null"
-        android:scaleType="centerCrop"
-        android:src="@drawable/bg_nova_wallpaper" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#8807162C" />
-
-    <!-- وضع القوائم -->
-    <LinearLayout
-        android:id="@+id/browseContainer"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvGroups"
-            android:layout_width="match_parent"
-            android:layout_height="104dp"
-            android:background="#66091A33"
-            android:clipToPadding="false"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="8dp" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvChannels"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:padding="10dp" />
-    </LinearLayout>
-
-    <!-- وضع البث بملء الشاشة -->
+    <!-- المحتوى الرئيسي -->
     <FrameLayout
-        android:id="@+id/playerContainer"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#000000"
-        android:visibility="gone">
+        android:layout_height="match_parent">
 
-        <androidx.media3.ui.PlayerView
-            android:id="@+id/playerView"
+        <ImageView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:keepScreenOn="true" />
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            android:src="@drawable/bg_nova_wallpaper" />
 
-        <!-- شريط السيرفرات العلوي -->
-        <LinearLayout
-            android:id="@+id/topOverlay"
+        <View
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top"
-            android:background="#B307162C"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="18dp"
-            android:paddingVertical="10dp">
+            android:layout_height="match_parent"
+            android:background="#8C071326" />
 
-            <TextView
-                android:id="@+id/tvOverlayTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Serveurs"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+        <!-- واجهة التلفاز الرئيسية -->
+        <LinearLayout
+            android:id="@+id/layoutBrowseRoot"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="12dp">
 
-            <LinearLayout
-                android:id="@+id/serversRow"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
+            <!-- الشريط العلوي -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:paddingHorizontal="6dp">
+
+                <ImageButton
+                    android:id="@+id/btnDrawerMenu"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:background="@drawable/bg_tv_control_btn"
+                    android:contentDescription="القائمة"
+                    android:src="@android:drawable/ic_menu_sort_by_size"
+                    app:tint="#FFFFFF" />
+
+                <TextView
+                    android:id="@+id/tvDateTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/btnSearch"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_tv_control_btn"
+                        android:contentDescription="بحث"
+                        android:src="@android:drawable/ic_menu_search"
+                        app:tint="#FFFFFF" />
+
+                    <ImageButton
+                        android:id="@+id/btnRefresh"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_tv_control_btn"
+                        android:contentDescription="تحديث"
+                        android:src="@android:drawable/ic_popup_sync"
+                        app:tint="#FFFFFF" />
+                </LinearLayout>
+            </RelativeLayout>
+
+            <!-- شريط المجموعات / الدول -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvGroups"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="6dp"
+                android:clipToPadding="false"
                 android:orientation="horizontal" />
 
-            <Button
-                android:id="@+id/btnQualityOverlay"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:text="@string/quality_hd" />
-
-            <Button
-                android:id="@+id/btnExitFullscreen"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginStart="8dp"
-                android:text="القنوات" />
+            <!-- شبكة 8 قنوات في السطر -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvChannels"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="8dp"
+                android:layout_weight="1"
+                android:clipToPadding="false" />
         </LinearLayout>
 
-        <!-- شريط قنوات نفس الدولة/المجموعة السفلي -->
-        <LinearLayout
-            android:id="@+id/bottomOverlay"
+        <!-- المشغّل الكامل -->
+        <FrameLayout
+            android:id="@+id/playerContainer"
             android:layout_width="match_parent"
-            android:layout_height="156dp"
-            android:layout_gravity="bottom"
-            android:background="#CC07162C"
-            android:orientation="vertical"
-            android:paddingVertical="8dp">
+            android:layout_height="match_parent"
+            android:background="#000000"
+            android:visibility="gone">
 
-            <TextView
-                android:id="@+id/tvOverlayGroup"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_marginBottom="4dp"
-                android:textColor="#DCEEFF"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvOverlayChannels"
+            <androidx.media3.ui.PlayerView
+                android:id="@+id/playerView"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingHorizontal="10dp" />
-        </LinearLayout>
+                app:use_controller="false" />
+
+            <!-- مؤشر التحميل والتبديل في الوسط -->
+            <LinearLayout
+                android:id="@+id/layoutBuffering"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:background="#B3071326"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingVertical="16dp"
+                android:visibility="gone">
+
+                <ProgressBar
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:indeterminateTint="#19B5FE" />
+
+                <TextView
+                    android:id="@+id/tvBufferingStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="جاري التحديث..."
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- سهم رجوع أبيض صغير للهواتف عند اللمس -->
+            <ImageButton
+                android:id="@+id/btnTouchBack"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_gravity="top|start"
+                android:layout_margin="14dp"
+                android:background="#66000000"
+                android:contentDescription="رجوع"
+                android:src="@android:drawable/ic_media_previous"
+                android:visibility="gone"
+                app:tint="#FFFFFF" />
+
+            <!-- أزرار التحكم الوسطى (الصوت + التقديم/التأخير) -->
+            <LinearLayout
+                android:id="@+id/layoutCenterControls"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageButton
+                    android:id="@+id/btnRewindCatchup"
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
+                    android:background="@drawable/bg_tv_control_btn"
+                    android:contentDescription="رجوع للخلف"
+                    android:src="@android:drawable/ic_media_rew"
+                    app:tint="#FFFFFF" />
+
+                <ImageButton
+                    android:id="@+id/btnMuteToggle"
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:background="@drawable/bg_tv_control_btn"
+                    android:contentDescription="كتم الصوت"
+                    android:src="@android:drawable/ic_lock_silent_mode_off"
+                    app:tint="#FFFFFF" />
+
+                <ImageButton
+                    android:id="@+id/btnForwardCatchup"
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
+                    android:background="@drawable/bg_tv_control_btn"
+                    android:contentDescription="تقديم للأمام"
+                    android:src="@android:drawable/ic_media_ff"
+                    app:tint="#FFFFFF" />
+            </LinearLayout>
+
+            <!-- تراكب السيرفرات والقنوات السفلي -->
+            <LinearLayout
+                android:id="@+id/layoutOverlayBottom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:background="#D9071326"
+                android:orientation="vertical"
+                android:paddingVertical="10dp"
+                android:visibility="gone">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvServers"
+                    android:layout_width="match_parent"
+                    android:layout_height="58dp"
+                    android:clipToPadding="false"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvOverlayChannels"
+                    android:layout_width="match_parent"
+                    android:layout_height="112dp"
+                    android:layout_marginTop="6dp"
+                    android:clipToPadding="false"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp" />
+            </LinearLayout>
+        </FrameLayout>
     </FrameLayout>
-</FrameLayout>
+
+    <!-- القائمة الجانبية المنزلقة -->
+    <LinearLayout
+        android:id="@+id/navDrawerPanel"
+        android:layout_width="270dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:background="#F20B2240"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_nova_logo" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/app_name"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnDrawerSoundToggle"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_tv_control_btn"
+            android:text="صوت الريموت: مفعل"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnDrawerFavorites"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_tv_control_btn"
+            android:text="المفضلة فقط"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnDrawerRefresh"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_tv_control_btn"
+            android:text="تحديث القنوات"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
+</androidx.drawerlayout.widget.DrawerLayout>
