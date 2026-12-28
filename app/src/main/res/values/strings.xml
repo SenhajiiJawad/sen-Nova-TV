@@ -6,7 +6,7 @@
     <string name="sports">Sport</string>
     <string name="activate">Activation / Offre</string>
     <string name="refresh">Actualiser</string>
-    <string name="subscribe">S\'abonner</string>
+    <string name="subscribe">Sabonner</string>
     <string name="exit">Quitter</string>
     <string name="home">Accueil</string>
     <string name="search_hint">🔍 Rechercher une chaîne...</string>
@@ -27,7 +27,7 @@
     <string name="language">🌐 Langue</string>
     <string name="choose_language">Choisir la langue</string>
     <string name="theme_btn">🎨 Thème</string>
-    <string name="choose_theme">Choisir l\'interface</string>
+    <string name="choose_theme">Choisir interface</string>
     <string name="theme_classic">Classique (3 colonnes)</string>
     <string name="theme_grid">Grille TV (Grid TV)</string>
     <string name="channel_list_tv">Chaînes (OK changer • Back quitter)</string>
