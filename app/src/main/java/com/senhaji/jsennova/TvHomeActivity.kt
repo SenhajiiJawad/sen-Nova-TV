@@ -67,20 +67,20 @@ class TvHomeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableImmersiveMode()
+   enableImmersiveMode()
         setContentView(R.layout.activity_tv_home)
 
         ivBackdrop = findViewById(R.id.ivBackdrop)
-        browseContainer = findViewById(R.id.browseContainer)
+        browseContainer = findViewById(R.id.layoutBrowseRoot)
         playerContainer = findViewById(R.id.playerContainer)
         playerView = findViewById(R.id.playerView)
-        topOverlay = findViewById(R.id.topOverlay)
-        bottomOverlay = findViewById(R.id.bottomOverlay)
-        serversRow = findViewById(R.id.serversRow)
+        topOverlay = findViewById(R.id.layoutCenterControls)
+        bottomOverlay = findViewById(R.id.layoutOverlayBottom)
+        serversRow = findViewById(R.id.rvServers)
         tvOverlayTitle = findViewById(R.id.tvOverlayTitle)
         tvOverlayGroup = findViewById(R.id.tvOverlayGroup)
         btnQualityOverlay = findViewById(R.id.btnQualityOverlay)
-        btnExitFullscreen = findViewById(R.id.btnExitFullscreen)
+        btnExitFullscreen = findViewById(R.id.btnTouchBack)
         rvGroups = findViewById(R.id.rvGroups)
         rvChannels = findViewById(R.id.rvChannels)
         rvOverlayChannels = findViewById(R.id.rvOverlayChannels)
@@ -88,7 +88,7 @@ class TvHomeActivity : AppCompatActivity() {
         ivBackdrop.setImageResource(R.drawable.bg_nova_wallpaper)
 
         rvGroups.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
-        rvChannels.layoutManager = GridLayoutManager(this, 5)
+        rvChannels.layoutManager = GridLayoutManager(this, 8)
         rvOverlayChannels.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
 
         player = ExoPlayer.Builder(this).build()
@@ -98,16 +98,15 @@ class TvHomeActivity : AppCompatActivity() {
         playerView.setOnClickListener { bumpOverlayTimer() }
         playerContainer.setOnClickListener { bumpOverlayTimer() }
 
-        btnQualityOverlay.setOnClickListener {
+        btnQualityOverlay?.setOnClickListener {
             preferHd = !preferHd
-            btnQualityOverlay.text = if (preferHd) getString(R.string.quality_hd) else getString(R.string.quality_sd)
+            btnQualityOverlay?.text = if (preferHd) getString(R.string.quality_hd) else getString(R.string.quality_sd)
             serverIndex = 0
             currentChannel?.let { playChannelFullscreen(it) }
             bumpOverlayTimer()
         }
 
         btnExitFullscreen.setOnClickListener { exitFullscreenPlayer() }
-
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (isFullscreenPlayer) exitFullscreenPlayer() else finish()
