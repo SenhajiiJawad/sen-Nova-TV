@@ -13,15 +13,19 @@
 
     <application
         android:allowBackup="true"
+        android:banner="@drawable/ic_nova_logo"
+        android:icon="@drawable/ic_nova_logo"
         android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_nova_logo"
         android:supportsRtl="true"
         android:theme="@style/Theme.JsenNovaTV"
         android:usesCleartextTraffic="true">
 
         <activity
             android:name=".GateActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true"
-            android:screenOrientation="landscape">
+            android:screenOrientation="sensorLandscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -31,8 +35,10 @@
 
         <activity
             android:name=".TvHomeActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="sensorLandscape" />
+
     </application>
+
 </manifest>
