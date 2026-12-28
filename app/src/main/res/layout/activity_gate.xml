@@ -66,7 +66,7 @@
             android:textColorHint="#88A9C8"
             android:textSize="18sp" />
 
-        <Button
+   <Button
             android:id="@+id/btnActivate"
             android:layout_width="match_parent"
             android:layout_height="50dp"
@@ -75,5 +75,13 @@
             android:text="تفعيل الدخول"
             android:textColor="#FFFFFF"
             android:textStyle="bold" />
+
+        <ProgressBar
+            android:id="@+id/progressGate"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginTop="12dp"
+            android:indeterminateTint="#19B5FE"
+            android:visibility="gone" />
     </LinearLayout>
 </FrameLayout>
