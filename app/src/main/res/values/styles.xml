@@ -1,0 +1,15 @@
+<resources>
+    <style name="Theme.JsenNova" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">@color/bg_dark</item>
+        <item name="colorPrimary">@color/accent_red</item>
+        <item name="colorAccent">@color/accent_gold</item>
+        <item name="android:layoutDirection">ltr</item>
+    </style>
+
+    <style name="JsenNovaDialog" parent="Theme.MaterialComponents.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog_gold</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="colorAccent">@color/accent_gold</item>
+    </style>
+</resources>

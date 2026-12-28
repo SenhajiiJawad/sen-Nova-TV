@@ -1,0 +1,13 @@
+<resources>
+    <color name="bg_dark">#081326</color>
+    <color name="bg_sidebar">#0C1B33</color>
+    <color name="bg_channels">#0E203C</color>
+    <color name="border_navy">#244470</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#B8C7E0</color>
+    <color name="accent_green">#2EE59D</color>
+    <color name="accent_gold">#FFD54F</color>
+    <color name="accent_red">#D62839</color>
+    <color name="accent_blue_active">#1EC8FF</color>
+    <color name="card_dark">#12294D</color>
+</resources>

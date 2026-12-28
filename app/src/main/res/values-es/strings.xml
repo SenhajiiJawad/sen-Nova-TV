@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">Jsen Nova TV</string>
+    <string name="live_tv">TV en vivo</string>
+    <string name="movies">Películas</string>
+    <string name="series">Series</string>
+    <string name="sports">Deportes</string>
+    <string name="activate">Activar / Plan</string>
+    <string name="refresh">Actualizar</string>
+    <string name="subscribe">Suscribirse</string>
+    <string name="exit">Salir</string>
+    <string name="home">Inicio</string>
+    <string name="search_hint">🔍 Buscar canal...</string>
+    <string name="all_channels">📺 Todos los canales</string>
+    <string name="favorites">⭐ Favoritos</string>
+    <string name="in_favorites">⭐ En favoritos</string>
+    <string name="fullscreen">⛶ Pantalla completa</string>
+    <string name="back">← Atrás</string>
+    <string name="choose_channel">Elige un canal</string>
+    <string name="loading_channels">Cargando canales...</string>
+    <string name="loading_stream">Cargando señal...</string>
+    <string name="server_error">El servidor no responde</string>
+    <string name="no_stream_url">No hay enlace disponible</string>
+    <string name="added_fav">Añadido a favoritos ⭐</string>
+    <string name="removed_fav">Eliminado de favoritos</string>
+    <string name="free_mode">Modo gratis</string>
+    <string name="free_sd">SD gratis</string>
+    <string name="language">🌐 Idioma</string>
+    <string name="choose_language">Elegir idioma</string>
+    <string name="theme_btn">🎨 Tema</string>
+    <string name="choose_theme">Elegir diseño</string>
+    <string name="theme_classic">Clásico (3 columnas)</string>
+    <string name="theme_grid">Cuadrícula TV (Grid TV)</string>
+    <string name="channel_list_tv">Canales (OK cambiar • Back salir)</string>
+    <string name="channel_list_mobile">Lista de canales</string>
+    <string name="coming_soon">%1$s próximamente</string>
+    <string name="channels_ready">%1$d canales listos</string>
+</resources>
