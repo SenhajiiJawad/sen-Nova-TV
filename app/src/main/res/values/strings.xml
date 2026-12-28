@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Jsen Nova TV</string>
+    <string name="code_hint">أدخل كود من 8 أرقام</string>
+    <string name="verify_code">تفعيل الدخول</string>
+    <string name="clear_code">تغيير الكود</string>
+    <string name="app_disabled_default">التطبيق متوقف مؤقتاً للصيانة.</string>
+    <string name="invalid_code_len">يجب أن يتكون الكود من 8 أرقام.</string>
+    <string name="code_not_found">الكود غير صحيح أو غير مفعل.</string>
+    <string name="code_expired">انتهت صلاحية هذا الكود.</string>
+    <string name="all_groups">الكل</string>
+    <string name="no_channels">لا توجد قنوات في هذه المجموعة.</string>
+    <string name="no_stream">لا يوجد رابط بث متاح لهذه القناة.</string>
+    <string name="switch_server">تبديل السيرفر</string>
+    <string name="quality_hd">HD</string>
+    <string name="quality_sd">SD</string>
+</resources>
