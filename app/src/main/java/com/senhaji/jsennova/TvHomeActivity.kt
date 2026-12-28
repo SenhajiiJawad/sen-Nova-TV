@@ -98,9 +98,10 @@ class TvHomeActivity : AppCompatActivity() {
                 }
                 groups.clear()
                 groups.add(GroupItem(id = "all", name = getString(R.string.all_groups)))
-                @Suppress("UNCHECKED_CAST")
-                val rawGroups = doc.get("groups") as? List> ?: emptyList()
-                for (m in rawGroups) {
+
+                val rawGroups = doc.get("groups") as? List<*> ?: emptyList<Any>()
+                for (item in rawGroups) {
+                    val m = item as? Map<*, *> ?: continue
                     val name = (m["name"] as? String).orEmpty().trim()
                     if (name.isNotEmpty()) {
                         groups.add(
@@ -162,14 +163,14 @@ class TvHomeActivity : AppCompatActivity() {
             .addOnFailureListener { onDone() }
     }
 
-    @Suppress("UNCHECKED_CAST")
     private fun mergeRawChannels(raw: Any?, target: LinkedHashMap<String, ChannelItem>) {
-        val list = raw as? List> ?: return
-        for (m in list) {
+        val list = raw as? List<*> ?: return
+        for (item in list) {
+            val m = item as? Map<*, *> ?: continue
             val id = (m["id"] as? String).orEmpty().ifEmpty { (m["name"] as? String).orEmpty() }
             if (id.isEmpty()) continue
-            val sd = (m["sdServers"] as? List<String>).orEmpty()
-            val hd = (m["hdServers"] as? List<String>).orEmpty()
+            val sd = (m["sdServers"] as? List<*>).orEmpty().mapNotNull { it as? String }
+            val hd = (m["hdServers"] as? List<*>).orEmpty().mapNotNull { it as? String }
             val existing = target[id]
             if (existing == null) {
                 target[id] = ChannelItem(
