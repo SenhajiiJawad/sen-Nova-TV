@@ -9,6 +9,7 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -85,6 +86,7 @@ class TvHomeActivity : AppCompatActivity() {
     private var isMuted = false
     private var favoritesOnly = false
     private var preferHd = true
+    private var isUserInteractingWithOverlay = false
     private var selectedGroup = "All"
     private var playingIndex = -1
     private var serverIndex = 0
@@ -101,6 +103,10 @@ class TvHomeActivity : AppCompatActivity() {
     private lateinit var overlayChannelAdapter: OverlayChannelAdapter
 
     private val hideOverlayRunnable = Runnable {
+        if (isUserInteractingWithOverlay) {
+            bumpOverlayTimer()
+            return@Runnable
+        }
         layoutOverlayBottom.visibility = View.GONE
         layoutCenterControls.visibility = View.GONE
         btnTouchBack.visibility = View.GONE
@@ -207,6 +213,15 @@ class TvHomeActivity : AppCompatActivity() {
         }
         rvOverlayChannels.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         rvOverlayChannels.adapter = overlayChannelAdapter
+
+        rvOverlayChannels.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                isUserInteractingWithOverlay = newState != RecyclerView.SCROLL_STATE_IDLE
+                if (playerContainer.visibility == View.VISIBLE) {
+                    bumpOverlayTimer()
+                }
+            }
+        })
     }
 
     private fun setupPlayer() {
@@ -282,8 +297,8 @@ class TvHomeActivity : AppCompatActivity() {
             drawerLayout.closeDrawer(GravityCompat.START)
         }
 
-        playerView.setOnClickListener { showPlayerOverlays(touchMode = true) }
-        playerContainer.setOnClickListener { showPlayerOverlays(touchMode = true) }
+        playerView.setOnClickListener { toggleTouchOverlays() }
+        playerContainer.setOnClickListener { toggleTouchOverlays() }
 
         btnTouchBack.setOnClickListener { exitFullscreenPlayer() }
 
@@ -305,6 +320,17 @@ class TvHomeActivity : AppCompatActivity() {
         btnForwardCatchup.setOnClickListener {
             seekCatchup(10 * 60_000L)
             bumpOverlayTimer()
+        }
+    }
+
+    private fun toggleTouchOverlays() {
+        val controlsVisible = layoutCenterControls.visibility == View.VISIBLE
+        if (controlsVisible) {
+            layoutCenterControls.visibility = View.GONE
+            btnTouchBack.visibility = View.GONE
+            bumpOverlayTimer()
+        } else {
+            showPlayerOverlays(touchMode = true)
         }
     }
 
@@ -330,86 +356,69 @@ class TvHomeActivity : AppCompatActivity() {
                     applyFilters()
                 } else {
                     visibleChannels.addAll(allChannels.filter { it.name.lowercase(Locale.getDefault()).contains(q) })
+                    syncPlayingIndexWithCurrentChannel()
                     channelAdapter.notifyDataSetChanged()
+                    overlayChannelAdapter.notifyDataSetChanged()
                 }
             }
             .setNegativeButton("إلغاء", null)
             .show()
     }
 
-  private fun loadChannelsFromFirestore() {
-        val db = FirebaseFirestore.getInstance()
-        val fetchedChannels = mutableListOf<TvChannelItem>()
-        val dynamicGroups = linkedSetOf("All", "Favoris")
-        val seenIds = mutableSetOf<String>()
+    private fun loadChannelsFromFirestore() {
+        FirebaseFirestore.getInstance()
+            .collection("channels")
+            .get()
+            .addOnSuccessListener { snap ->
+                allChannels.clear()
+                val dynamicGroups = linkedSetOf("All", "Favoris")
+                for (doc in snap.documents) {
+                    val name = doc.getString("name") ?: continue
+                    val group = doc.getString("group") ?: "General"
+                    val flag = doc.getString("flag") ?: doc.getString("countryCode") ?: group.take(2).uppercase()
+                    val logo = doc.getString("logo")
+                    val catchup = doc.getBoolean("catchup") ?: false
 
-        fun parseChannelsArray(rawList: Any?) {
-            val list = rawList as? Iterable<*> ?: return
-            for (entry in list) {
-                val map = entry as? Map<*, *> ?: continue
-                val id = (map["id"] as? String)?.takeIf { it.isNotBlank() } ?: continue
-                if (!seenIds.add(id)) continue
-
-                val name = (map["name"] as? String)?.takeIf { it.isNotBlank() } ?: continue
-                val group = (map["group"] as? String)?.takeIf { it.isNotBlank() } ?: "General"
-                val flag = (map["flag"] as? String)?.takeIf { it.isNotBlank() } ?: group.take(2).uppercase()
-                val logo = (map["logo"] as? String)?.takeIf { it.isNotBlank() }
-                val catchup = (map["catchup"] as? Boolean) ?: false
-
-                val parsedServers = mutableListOf<ServerStream>()
-                val hdList = map["hdServers"] as? Iterable<*>
-                hdList?.forEachIndexed { idx, urlObj ->
-                    val url = urlObj as? String
-                    if (!url.isNullOrBlank()) {
-                        parsedServers.add(ServerStream("${idx + 1}", "HD", url))
-                    }
-                }
-                val sdList = map["sdServers"] as? Iterable<*>
-                sdList?.forEachIndexed { idx, urlObj ->
-                    val url = urlObj as? String
-                    if (!url.isNullOrBlank()) {
-                        parsedServers.add(ServerStream("${idx + 1}", "SD", url))
-                    }
-                }
-                if (parsedServers.isEmpty()) continue
-
-                dynamicGroups.add(group)
-                fetchedChannels.add(TvChannelItem(id, name, group, flag, logo, parsedServers, catchup))
-            }
-        }
-
-        fun applyLoadedData() {
-            allChannels.clear()
-            allChannels.addAll(fetchedChannels)
-            groupsList.clear()
-            groupsList.addAll(dynamicGroups)
-            groupAdapter.notifyDataSetChanged()
-            applyFilters()
-        }
-
-        db.collection("public_data").get()
-            .addOnSuccessListener { pubSnap ->
-                for (doc in pubSnap.documents) {
-                    if (doc.id.startsWith("catalog_free_") && doc.id != "catalog_free_meta") {
-                        parseChannelsArray(doc.get("channels"))
-                    }
-                }
-                db.collection("paid_data").get()
-                    .addOnSuccessListener { paidSnap ->
-                        for (doc in paidSnap.documents) {
-                            if (doc.id.startsWith("catalog_paid_") && doc.id != "catalog_paid_meta") {
-                                parseChannelsArray(doc.get("channels"))
-                            }
+                    val parsedServers = mutableListOf<ServerStream>()
+                    val rawServers = doc.get("servers")
+                    if (rawServers is Iterable<*>) {
+                        for (entry in rawServers) {
+                            val map = entry as? Map<*, *> ?: continue
+                            val url = map["url"] as? String
+                            if (url.isNullOrBlank()) continue
+                            val quality = (map["quality"] as? String)?.uppercase(Locale.getDefault()) ?: "HD"
+                            val label = (map["label"] as? String) ?: "1"
+                            parsedServers.add(ServerStream(label, quality, url))
                         }
-                        applyLoadedData()
                     }
-                    .addOnFailureListener {
-                        applyLoadedData()
+
+                    val servers = if (parsedServers.isNotEmpty()) {
+                        parsedServers
+                    } else {
+                        val fallbackUrl = doc.getString("url")
+                        if (fallbackUrl.isNullOrBlank()) continue
+                        listOf(ServerStream("1", "HD", fallbackUrl))
                     }
+
+                    dynamicGroups.add(group)
+                    allChannels.add(TvChannelItem(doc.id, name, group, flag, logo, servers, catchup))
+                }
+                groupsList.clear()
+                groupsList.addAll(dynamicGroups)
+                groupAdapter.notifyDataSetChanged()
+                applyFilters()
             }
             .addOnFailureListener {
                 Toast.makeText(this, "تعذر تحميل القنوات", Toast.LENGTH_SHORT).show()
             }
+    }
+
+    private fun syncPlayingIndexWithCurrentChannel() {
+        val activeId = currentChannel?.id ?: return
+        val found = visibleChannels.indexOfFirst { it.id == activeId }
+        if (found >= 0) {
+            playingIndex = found
+        }
     }
 
     private fun applyFilters() {
@@ -421,7 +430,12 @@ class TvHomeActivity : AppCompatActivity() {
             else -> allChannels.filter { it.group == selectedGroup }
         }
         visibleChannels.addAll(filtered)
-        playingIndex = if (prevId != null) visibleChannels.indexOfFirst { it.id == prevId } else -1
+        playingIndex = if (prevId != null) {
+            val idx = visibleChannels.indexOfFirst { it.id == prevId }
+            if (idx >= 0) idx else playingIndex.coerceIn(-1, visibleChannels.lastIndex)
+        } else {
+            -1
+        }
 
         channelAdapter.notifyDataSetChanged()
         overlayChannelAdapter.notifyDataSetChanged()
@@ -433,12 +447,14 @@ class TvHomeActivity : AppCompatActivity() {
         currentChannel = channel
         serverIndex = if (preferHd) 0 else (channel.servers.indexOfFirst { it.quality == "SD" }.takeIf { it >= 0 } ?: 0)
 
-        if (prevPlaying >= 0) {
+        if (prevPlaying >= 0 && prevPlaying < visibleChannels.size) {
             channelAdapter.notifyItemChanged(prevPlaying)
             overlayChannelAdapter.notifyItemChanged(prevPlaying)
         }
-        channelAdapter.notifyItemChanged(index)
-        overlayChannelAdapter.notifyItemChanged(index)
+        if (index >= 0 && index < visibleChannels.size) {
+            channelAdapter.notifyItemChanged(index)
+            overlayChannelAdapter.notifyItemChanged(index)
+        }
 
         layoutBrowseRoot.visibility = View.GONE
         playerContainer.visibility = View.VISIBLE
@@ -466,9 +482,10 @@ class TvHomeActivity : AppCompatActivity() {
 
     private fun showPlayerOverlays(touchMode: Boolean) {
         layoutOverlayBottom.visibility = View.VISIBLE
-        layoutCenterControls.visibility = View.VISIBLE
+        layoutCenterControls.visibility = if (touchMode) View.VISIBLE else View.GONE
         btnTouchBack.visibility = if (touchMode) View.VISIBLE else View.GONE
 
+        syncPlayingIndexWithCurrentChannel()
         if (playingIndex >= 0 && playingIndex < visibleChannels.size) {
             rvOverlayChannels.scrollToPosition(playingIndex)
             rvOverlayChannels.post {
@@ -485,13 +502,31 @@ class TvHomeActivity : AppCompatActivity() {
     }
 
     private fun exitFullscreenPlayer() {
+        isUserInteractingWithOverlay = false
         uiHandler.removeCallbacks(hideOverlayRunnable)
         player.stop()
         playerContainer.visibility = View.GONE
         layoutBrowseRoot.visibility = View.VISIBLE
+        syncPlayingIndexWithCurrentChannel()
         if (playingIndex >= 0 && playingIndex < visibleChannels.size) {
             rvChannels.scrollToPosition(playingIndex)
         }
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (playerContainer.visibility == View.VISIBLE) {
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                    isUserInteractingWithOverlay = true
+                    bumpOverlayTimer()
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    isUserInteractingWithOverlay = false
+                    bumpOverlayTimer()
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
