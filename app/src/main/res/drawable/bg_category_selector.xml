@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- عند الوقوف على الزر بالريموت (Focus) -->
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#2E3B4E" />
+            <corners android:radius="14dp" />
+            <stroke android:width="2.5dp" android:color="#38BDF8" />
+        </shape>
+    </item>
+
+    <!-- عند الضغط أو التحديد -->
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#1E3A5F" />
+            <corners android:radius="14dp" />
+            <stroke android:width="2dp" android:color="#FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- الحالة العادية -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#1F242D" />
+            <corners android:radius="14dp" />
+            <stroke android:width="1dp" android:color="#323946" />
+        </shape>
+    </item>
+</selector>
