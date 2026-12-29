@@ -337,48 +337,75 @@ class TvHomeActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun loadChannelsFromFirestore() {
-        FirebaseFirestore.getInstance()
-            .collection("channels")
-            .get()
-            .addOnSuccessListener { snap ->
-                allChannels.clear()
-                val dynamicGroups = linkedSetOf("All", "Favoris")
-                for (doc in snap.documents) {
-                    val name = doc.getString("name") ?: continue
-                    val group = doc.getString("group") ?: "General"
-                    val flag = doc.getString("flag") ?: doc.getString("countryCode") ?: group.take(2).uppercase()
-                    val logo = doc.getString("logo")
-                    val catchup = doc.getBoolean("catchup") ?: false
+  private fun loadChannelsFromFirestore() {
+        val db = FirebaseFirestore.getInstance()
+        val fetchedChannels = mutableListOf<TvChannelItem>()
+        val dynamicGroups = linkedSetOf("All", "Favoris")
+        val seenIds = mutableSetOf<String>()
 
-                    val parsedServers = mutableListOf<ServerStream>()
-                    val rawServers = doc.get("servers")
-                    if (rawServers is Iterable<*>) {
-                        for (entry in rawServers) {
-                            val map = entry as? Map<*, *> ?: continue
-                            val url = map["url"] as? String
-                            if (url.isNullOrBlank()) continue
-                            val quality = (map["quality"] as? String)?.uppercase(Locale.getDefault()) ?: "HD"
-                            val label = (map["label"] as? String) ?: "1"
-                            parsedServers.add(ServerStream(label, quality, url))
-                        }
+        fun parseChannelsArray(rawList: Any?) {
+            val list = rawList as? Iterable<*> ?: return
+            for (entry in list) {
+                val map = entry as? Map<*, *> ?: continue
+                val id = (map["id"] as? String)?.takeIf { it.isNotBlank() } ?: continue
+                if (!seenIds.add(id)) continue
+
+                val name = (map["name"] as? String)?.takeIf { it.isNotBlank() } ?: continue
+                val group = (map["group"] as? String)?.takeIf { it.isNotBlank() } ?: "General"
+                val flag = (map["flag"] as? String)?.takeIf { it.isNotBlank() } ?: group.take(2).uppercase()
+                val logo = (map["logo"] as? String)?.takeIf { it.isNotBlank() }
+                val catchup = (map["catchup"] as? Boolean) ?: false
+
+                val parsedServers = mutableListOf<ServerStream>()
+                val hdList = map["hdServers"] as? Iterable<*>
+                hdList?.forEachIndexed { idx, urlObj ->
+                    val url = urlObj as? String
+                    if (!url.isNullOrBlank()) {
+                        parsedServers.add(ServerStream("${idx + 1}", "HD", url))
                     }
-
-                    val servers = if (parsedServers.isNotEmpty()) {
-                        parsedServers
-                    } else {
-                        val fallbackUrl = doc.getString("url")
-                        if (fallbackUrl.isNullOrBlank()) continue
-                        listOf(ServerStream("1", "HD", fallbackUrl))
-                    }
-
-                    dynamicGroups.add(group)
-                    allChannels.add(TvChannelItem(doc.id, name, group, flag, logo, servers, catchup))
                 }
-                groupsList.clear()
-                groupsList.addAll(dynamicGroups)
-                groupAdapter.notifyDataSetChanged()
-                applyFilters()
+                val sdList = map["sdServers"] as? Iterable<*>
+                sdList?.forEachIndexed { idx, urlObj ->
+                    val url = urlObj as? String
+                    if (!url.isNullOrBlank()) {
+                        parsedServers.add(ServerStream("${idx + 1}", "SD", url))
+                    }
+                }
+                if (parsedServers.isEmpty()) continue
+
+                dynamicGroups.add(group)
+                fetchedChannels.add(TvChannelItem(id, name, group, flag, logo, parsedServers, catchup))
+            }
+        }
+
+        fun applyLoadedData() {
+            allChannels.clear()
+            allChannels.addAll(fetchedChannels)
+            groupsList.clear()
+            groupsList.addAll(dynamicGroups)
+            groupAdapter.notifyDataSetChanged()
+            applyFilters()
+        }
+
+        db.collection("public_data").get()
+            .addOnSuccessListener { pubSnap ->
+                for (doc in pubSnap.documents) {
+                    if (doc.id.startsWith("catalog_free_") && doc.id != "catalog_free_meta") {
+                        parseChannelsArray(doc.get("channels"))
+                    }
+                }
+                db.collection("paid_data").get()
+                    .addOnSuccessListener { paidSnap ->
+                        for (doc in paidSnap.documents) {
+                            if (doc.id.startsWith("catalog_paid_") && doc.id != "catalog_paid_meta") {
+                                parseChannelsArray(doc.get("channels"))
+                            }
+                        }
+                        applyLoadedData()
+                    }
+                    .addOnFailureListener {
+                        applyLoadedData()
+                    }
             }
             .addOnFailureListener {
                 Toast.makeText(this, "تعذر تحميل القنوات", Toast.LENGTH_SHORT).show()
